@@ -1,0 +1,76 @@
+# GPU service plane — run on a Linux host with NVIDIA drivers + NVIDIA Container
+# Toolkit. This is where Docker delivers the acceleration a Mac cannot: the Mac
+# app becomes a thin client pointing its remote backends at this host's URLs.
+#
+#   LLM  (OpenAI-compatible)  -> set OPENAI_COMPAT_BASE_URL=http://<host>:8000/v1
+#   STT  (faster-whisper)     -> set JARVIS_STT_URL=http://<host>:9000
+#   Embeddings (TEI)          -> set EMBEDDINGS_URL=http://<host>:8085
+#
+# Choose model ids/tags for your GPU. Start:  docker compose -f docker-compose.gpu.yml up
+
+services:
+  # Strong local LLM via vLLM, served on the OpenAI-compatible API the app's
+  # existing OpenAI-compat adapter already speaks. Set --model to a HF repo id.
+  vllm:
+    image: vllm/vllm-openai:latest
+    command: ["--model", "Qwen/Qwen2.5-7B-Instruct"]
+    ports:
+      - "8000:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+
+  # Speech-to-text service (faster-whisper on GPU). REST on :9000.
+  whisper:
+    image: onerahmet/openai-whisper-asr-webservice:latest-gpu
+    environment:
+      ASR_ENGINE: faster_whisper
+      ASR_MODEL: distil-large-v3
+    ports:
+      - "9000:9000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - whisper_cache:/root/.cache
+
+  # Embeddings server (GPU). Match the image tag to your GPU architecture.
+  embeddings:
+    image: ghcr.io/huggingface/text-embeddings-inference:latest
+    command: ["--model-id", "BAAI/bge-large-en-v1.5"]
+    ports:
+      - "8085:80"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - hf_cache:/data
+
+  # TTS: no turnkey low-latency streaming-TTS image exists. To self-host a
+  # cloned/designed voice (XTTS-v2 / F5-TTS / StyleTTS2), build a small service
+  # that implements the HTTPBackend contract in app/audio/voices/backends.py:
+  #   POST /  {"text","voice","model","settings"} -> raw audio bytes
+  # then set a "http" VoiceProfile whose settings.url points at it. Weights for
+  # XTTS-v2 (Coqui CPML) and F5-TTS (CC-BY-NC) are non-commercial — verify.
+  # tts:
+  #   build: ./services/tts
+  #   ports: ["8080:8080"]
+  #   deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: all, capabilities: [gpu] }] } } }
+
+volumes:
+  hf_cache:
+  whisper_cache:

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Jarvis CLS
+GenericName=AI Assistant
+Comment=Voice-driven personal AI assistant
+Exec=bash -c 'cd "@ROOT@" && { [ -d .venv ] && . .venv/bin/activate; }; python -m app.main'
+Icon=@ROOT@/packaging/icon.png
+Terminal=false
+Categories=Utility;AudioVideo;
+Keywords=assistant;voice;ai;jarvis;

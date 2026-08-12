@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Jarvis (GUI)",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd '${workspaceFolder}/jarvis-unstoppable' && .venv/bin/python -m app.main"],
+      "port": 8765
+    },
+    {
+      "name": "Jarvis (Headless)",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd '${workspaceFolder}/jarvis-unstoppable' && .venv/bin/python -m app.cli run"],
+      "port": 8765
+    }
+  ]
+}

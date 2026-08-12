@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis-unstoppable"
+version = "0.2.0"
+description = "JARVIS-class ambient intelligence platform with voice, vision, and proactive assistance"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "C.Studva" }]
+dependencies = [
+    "cairosvg>=2.7.0",
+    "Pillow>=10.0.0",
+    "PySide6>=6.10.2",
+    "sounddevice>=0.4.6",
+    "webrtcvad>=2.0.10",
+    "faster-whisper>=1.0.0",
+    "piper-tts>=1.2.0",
+    "pyttsx3>=2.90",
+    "httpx>=0.25.0",
+    "fastapi>=0.104.0",
+    "python-multipart>=0.0.6",
+    "uvicorn[standard]>=0.24.0",
+    "websockets>=12.0",
+    "sentence-transformers>=2.2.0",
+    "faiss-cpu>=1.7.4",
+    "pynput>=1.7.6",
+    "json-repair>=0.7.0",
+    "aiosqlite>=0.19.0",
+    "numpy>=1.24.0",
+    "pydantic>=2.0.0",
+    "anthropic>=0.40.0",
+    "psutil>=5.9.0",
+    "openwakeword>=0.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "ruff>=0.1.0",
+    "mypy>=1.5.0",
+    "pre-commit>=3.5.0",
+]
+llama = ["llama-cpp-python>=0.2.0"]
+vision = ["pytesseract>=0.3.10"]
+elevenlabs = ["httpx>=0.25.0"]
+serial = ["pyserial>=3.5"]
+
+[project.scripts]
+jarvis = "app.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501", "UP042"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]

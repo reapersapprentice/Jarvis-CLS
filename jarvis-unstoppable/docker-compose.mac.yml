@@ -1,0 +1,42 @@
+# Service plane for running Jarvis CLS on a single Mac.
+#
+# These services run acceptably in Docker Desktop on macOS because they need no
+# GPU and no host audio/GUI. Heavy ML (LLM/STT/TTS) is intentionally NOT here:
+# on macOS, Docker is CPU-only and slower than native MLX/CoreML — run those on
+# the host, or on a Linux/NVIDIA box via docker-compose.gpu.yml.
+#
+# Start selectively:  docker compose -f docker-compose.mac.yml up qdrant
+#
+# The Jarvis app itself runs natively on the host (make run); point it at these
+# services by URL (e.g. a memory backend at http://localhost:6333).
+
+services:
+  # Vector database — optional upgrade path from the built-in FAISS index.
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"   # REST
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  # Sentence embeddings server (CPU). Point EMBEDDINGS_URL at http://localhost:8085.
+  # Set MODEL_ID to the embedding model you want (default is a small, fast one).
+  embeddings:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-latest
+    command: ["--model-id", "BAAI/bge-small-en-v1.5"]
+    ports:
+      - "8085:80"
+    volumes:
+      - hf_cache:/data
+
+  # Headless Chromium for the browser-automation skill (Playwright).
+  playwright:
+    image: mcr.microsoft.com/playwright:latest
+    command: ["/bin/sh", "-c", "npx -y playwright run-server --port 3000 --host 0.0.0.0"]
+    ports:
+      - "3000:3000"
+
+volumes:
+  qdrant_data:
+  hf_cache:
